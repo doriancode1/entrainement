@@ -1,0 +1,51 @@
+/* Foyer : les personnes à table et leurs parts. */
+.fo-rond{width:44px;height:44px;border-radius:50%;flex:none;display:grid;place-items:center;color:#080f1b;font:600 19px/1 Gabarito,sans-serif}
+.fo-rond.grand{width:54px;height:54px;font-size:24px}
+.fo-rond.vide{background:none;color:var(--act);box-shadow:inset 0 0 0 1.5px #4a5f7c}
+.fo-rond.vide svg{width:22px;height:22px;color:inherit}
+.fo-ronds{display:flex;flex:none}.fo-ronds .fo-rond{box-shadow:0 0 0 3px #142139}.fo-ronds .fo-rond+.fo-rond{margin-left:-7px}
+.groupe .monprofil>span:not(.fo-ronds,.fo-rond,.avatar){flex:1}
+.fo-val{display:flex;align-items:center;gap:8px}
+.fo-ligne{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:12px 16px;border-radius:24px;background:var(--carte);box-shadow:inset 0 1px 0 #ffffff24;transition:transform .28s var(--glisse)}
+.fo-ligne>span:not(.fo-ronds,.fo-rond){flex:1}.fo-ligne b,.fo-ligne .petit{display:block;overflow-wrap:anywhere}.fo-ligne .fo-rond{display:grid}
+.fo-ligne>svg{width:18px;height:18px;color:var(--doux);flex:none}
+.fo-ligne:active,.fo-place:active{transform:scale(.975);transition-duration:.07s}
+.fo-ligne.ajout{background:none;box-shadow:inset 0 0 0 1.5px var(--trait)}
+.fo-avec{display:grid;gap:10px}
+/* une assiette par personne, à la taille de sa part */
+.fo-table{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px}
+.fo-place{display:grid;justify-items:center;align-content:start;text-align:center;gap:2px;transition:transform .28s var(--glisse);overflow-wrap:anywhere}
+.fo-place>b{font:600 20px/1.2 Gabarito,sans-serif}
+.fo-place .petit{line-height:1.4}
+.fo-plat{display:grid;place-items:center;width:min(100%,148px);aspect-ratio:1;margin-bottom:10px}
+.fo-plat>span{display:grid;place-items:center;width:100%;height:100%;border-radius:50%;color:#080f1b;box-shadow:inset 0 0 0 15px #ffffff3d,inset 0 0 0 16.5px #080f1b1f,0 12px 26px #0006;transition:transform .5s var(--glisse)}
+.fo-plat b{font:600 46px/1 Gabarito,sans-serif}
+.fo-place.vide .fo-plat>span{background:none;color:var(--act);box-shadow:none;border:2px dashed #4a5f7c;transform:scale(.92)}
+.fo-plat svg{width:34px;height:34px}
+/* saisie */
+.fo-choix{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.fo-choix .choix{min-height:50px;padding:10px 8px;border-radius:16px;text-align:center;font-size:15px;line-height:1.2}
+.panneau .choix:not([aria-pressed=true]),.panneau .puce:not([aria-pressed=true]){background:#ffffff14}
+.fo-trois{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.fo-trois.deuxC{grid-template-columns:repeat(2,minmax(0,1fr))}
+.fo-champ{position:relative;display:block}.fo-champ input:not([type=range]):not([type=checkbox]){padding-right:38px}
+.fo-champ i{position:absolute;right:12px;top:0;height:50px;display:grid;place-items:center;font-style:normal;font-weight:400;font-size:14px;color:var(--doux);pointer-events:none}
+.fo-feuille [aria-invalid=true]{border-color:var(--act)!important}
+.fo-feuille h3{font:600 15px/1.5 Figtree,sans-serif}.quiz .fo-choix~*,.quiz .bloc.serre>h3{font:600 15px/1.5 Figtree,sans-serif}
+.fo-info{min-height:42px;color:#c3d3df}
+.fo-coche{text-decoration:none!important;color:inherit!important;text-align:start}
+.fo-bas{position:sticky;bottom:0;z-index:2;margin:0 -20px;max-width:none!important;padding:12px 20px;background:linear-gradient(#111d3100,#111d31 24%)}
+/* qui prend quoi */
+.fo-lignes{display:grid}
+.fo-part{display:flex;align-items:center;gap:14px;min-height:72px}.fo-part+.fo-part{border-top:1px solid var(--trait)}
+.fo-assiette{width:60px;height:60px;flex:none}.fo-assiette>span{display:block;width:100%;height:100%;transition:transform .5s var(--glisse)}
+.fo-assiette .plat,.fo-assiette .assiette{width:100%;height:100%;border-radius:50%}
+.fo-nom{flex:1;text-align:start}.fo-nom>*{display:block;overflow-wrap:anywhere}
+.fo-q{font:600 22px/1 Gabarito,sans-serif;white-space:nowrap}
+.finC .fo-partage{width:100%;gap:4px}.finC .fo-partage h2{font-size:18px}.finC .fo-part{min-height:62px}.finC .fo-assiette{width:50px;height:50px}.finC .fo-partage>p{display:none}
+.finC:has(.fo-partage)>.plat,.finC:has(.fo-partage)>.assiette{width:min(42vw,22svh)}
+/* réglages */
+.fo-moi{display:flex;align-items:center;gap:16px;width:100%;min-height:72px;transition:transform .28s var(--glisse)}.fo-moi:active{transform:scale(.975);transition-duration:.07s}.fo-moi>span:nth-child(2){flex:1}.fo-moi b{font:600 22px/1.25 Gabarito,sans-serif;overflow-wrap:anywhere}.fo-moi .fo-rond b{font-size:inherit}.fo-moi>.fo-rond{width:64px;height:64px;font-size:28px}.fo-moi>svg{width:18px;height:18px;color:var(--doux);flex:none}
+.fo-fin{display:grid;gap:8px;justify-items:start;border-top:1px solid var(--trait);padding-top:14px}
+.fo-lien{padding:0!important}.fo-lien summary{min-height:54px;gap:10px;color:inherit;font-weight:400}.fo-lien summary>span:first-child{flex:1}
+.fo-lien summary svg{transition:transform .3s var(--glisse)}.fo-lien[open] summary svg{transform:rotate(90deg)}
+.fo-lien>div{display:grid;gap:14px;padding:4px 0 18px}

@@ -1,0 +1,73 @@
+/* Pilule et cycle. La plaquette est l'objet central, le reste se lit autour. */
+.vue.ry{gap:28px}
+.ry-haut{width:100%}.vue.ry .tete2{gap:12px;justify-items:stretch}
+.vue.ry [data-cle=ry-pl]{gap:18px}
+.ry-etat{display:grid;gap:4px;margin-top:-18px;text-wrap:pretty}.ry-etat p:nth-child(2){font-size:18px;line-height:1.4}
+.ry-anneau{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}.ry-anneau .grandeR{width:128px}.ry-anneau .grandeR b{font-size:42px}.ry-anneau .ry-etat{margin:0}.ry-anneau .ry-etat p:nth-child(2){font-size:16px}
+
+/* ---------- Plaquette ---------- */
+.ry-plaq{--creux:#0a1424;margin:0 -8px;max-width:none!important;padding:10px 8px 12px;border-radius:28px;background:repeating-linear-gradient(115deg,#ffffff08 0 1px,#fff0 1px 5px),linear-gradient(165deg,#41577a,#263a58 46%,#1c2d47);box-shadow:inset 0 1px 0 #ffffff52,inset 0 0 0 1px #ffffff14,0 14px 34px #0006}
+.ry-lettres,.ry-grille{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.ry-lettres{text-align:center;font-size:13px;line-height:20px;color:#c9d8e4;min-height:20px}
+.ry-c{position:relative;height:50px;display:grid;place-items:center;isolation:isolate;--p:35px;--t1:#fff;--t2:#dfe8ef;--t3:#a9bac8}
+.ry-c>*{grid-area:1/1}
+.ry-c::before{content:"";grid-area:1/1;width:calc(var(--p) + 7px);height:calc(var(--p) + 7px);border-radius:50%;background:#12203599;box-shadow:inset 0 2px 5px #0009,0 1px 0 #ffffff2e;transition:background-color .3s}
+.ry-c i{position:relative;z-index:1;width:var(--p);height:var(--p);border-radius:50%;display:grid;place-items:center;font-style:normal;background:radial-gradient(circle at 36% 26%,var(--t1),var(--t2) 58%,var(--t3));box-shadow:0 2px 4px #0007,inset 0 -2px 3px #0000001f;transition:transform .28s var(--glisse),opacity .2s ease-out}
+.ry-c s{text-decoration:none;font:600 14px/1 Gabarito,sans-serif;color:#1a2b42}
+.ry-c.vert{--t1:#d3f7df;--t2:#7fd3a0;--t3:#4a9f70}.ry-c.vert s{color:#06281a}
+.ry-c .i{z-index:1;width:19px;height:19px;color:#a9c0d3;stroke-width:2.6;stroke-dasharray:20;stroke-dashoffset:20;transition:stroke-dashoffset .22s ease-out}
+.ry-c.vert .i{color:#7fd3a0}
+/* Prise : le comprimé s'enfonce, traverse l'aluminium, l'alvéole reste vide. */
+.ry-c[aria-pressed=true]:not(.ry-choix .ry-c) i{transform:translate3d(0,9px,0) scale(.5);opacity:0}
+.ry-c[aria-pressed=true]:not(.ry-choix .ry-c)::before{background:var(--creux)}
+.ry-c[aria-pressed=true]:not(.ry-choix .ry-c) .i{stroke-dashoffset:0;transition-delay:.13s}
+.ry-c:active:not([disabled]) i{transform:scale(.88);transition-duration:.07s}
+.ry-c.manque i{opacity:.6}
+/* Le comprimé du jour respire. */
+.ry-c.ici::after{content:"";grid-area:1/1;width:calc(var(--p) + 11px);height:calc(var(--p) + 11px);border-radius:50%;border:2.5px solid var(--act);animation:ryVit 2.8s ease-in-out infinite alternate}
+@keyframes ryVit{from{opacity:.55;transform:scale(.97)}to{opacity:1;transform:scale(1.05)}}
+.ry-c.ici[aria-pressed=true]::after{animation:none;border-color:#ffffff59}
+.ry-choix .ry-c.ici::after{animation:none;border-color:var(--act)}
+.ry-choix .i{display:none}.ry-choix .ry-c.passe i{opacity:.6}
+.ry-c.arret i{background:none;box-shadow:inset 0 0 0 1.5px #9fb3c4}.ry-c.arret s{color:#d5e3ec}.ry-c.arret::before{opacity:0}
+.ry-quand{font-size:18px;line-height:1.4;min-height:2.8em}
+
+/* ---------- Saignements ---------- */
+.ry-saigne{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;width:100%;min-height:60px;transition:transform .28s var(--glisse)}.ry-saigne:active{transform:scale(.98)}
+.ry-gt{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--carte);box-shadow:inset 0 1px 0 #ffffff24;transition:background-color .3s}
+.ry-gt svg{width:27px;height:27px;fill:#ff4c2b00;stroke:var(--act);stroke-width:1.9;stroke-linejoin:round;transition:fill .3s}
+.ry-saigne[aria-pressed=true] .ry-gt svg{fill:var(--corail);stroke:var(--corail)}
+
+/* ---------- Assiette ---------- */
+.ry-dit{font-size:18px;line-height:1.4;text-wrap:balance}.ry-saigne .petit{display:block;text-wrap:balance}
+.ry-plats .carteR{width:min(56vw,224px)!important;height:min(70vw,276px)!important}.ry-plats .surR b{font-size:19px}
+.ry-liste{margin:0;display:grid}.ry-liste>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;padding:12px 0;border-top:1px solid var(--trait)}.ry-liste>div:first-child{border-top:0}.ry-liste dt{color:var(--doux)}.ry-liste dd{margin:0}
+
+/* ---------- Calendrier ---------- */
+.ry-mois{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:0 -4px;max-width:none!important;text-align:center}
+.ry-mois>span{font-size:13px;color:var(--doux);padding-bottom:4px}
+.ry-mois button{position:relative;isolation:isolate;height:46px;display:grid;place-items:center;text-align:center;font-size:16px}
+.ry-mois button::before{content:"";position:absolute;z-index:-1;width:38px;height:38px;border-radius:50%;left:calc(50% - 19px);top:4px;background:var(--f,transparent);transition:background-color .25s}
+.ry-mois .vert,.ry-leg .vert{--f:#7fd3a0}.ry-mois .regles,.ry-leg .regles{--f:#ff8a70}.ry-mois .vert,.ry-mois .regles{color:#080f1b;font-weight:600}
+.ry-mois .folli,.ry-leg .folli{--f:#3d5a78}.ry-mois .ovul,.ry-leg .ovul{--f:#1f76a5}.ry-mois .lute,.ry-leg .lute{--f:#1a2a43}
+.ry-mois .auj::before{outline:2px solid var(--ink);outline-offset:1px}
+.ry-mois svg{position:absolute;right:calc(50% - 21px);top:1px;width:17px;height:17px;fill:var(--corail);stroke:var(--bg);stroke-width:2.6;paint-order:stroke}
+.ry-leg{display:flex;flex-wrap:wrap;gap:6px 18px}.ry-leg span{display:inline-flex;align-items:center;gap:7px}.ry-leg i{width:14px;height:14px;border-radius:50%;background:var(--f)}.ry-leg svg{width:16px;height:16px;fill:var(--corail)}
+
+/* ---------- À savoir ---------- */
+.ry-savoir{display:grid}.ry-savoir details+details{border-top:1px solid var(--trait)}.ry-savoir summary{min-height:54px;justify-content:space-between;color:var(--ink)}.ry-savoir summary svg{width:18px;height:18px;color:var(--doux);transition:transform .3s var(--glisse)}.ry-ass .ry-savoir{margin-top:-4px}.ry-savoir [open] summary svg{transform:rotate(90deg)}.ry-savoir details>div{display:grid;gap:10px;padding-bottom:18px}
+
+/* ---------- Carte, fiche, réglage ---------- */
+.ry-carte{display:flex;align-items:center;gap:16px;min-height:88px;padding:12px 14px 12px 14px;border-radius:24px;background:linear-gradient(170deg,#16253f,#111d32);box-shadow:inset 0 1px 0 #ffffff14}
+.ry-va{flex:1;min-height:60px;display:grid;align-content:center;gap:3px}.ry-va h2{font-size:20px}.ry-va p{text-wrap:balance}
+.ry-fl{flex:none;color:var(--doux);pointer-events:none}.ry-fl svg{display:block;width:18px;height:18px}.ry-non{background:none!important;box-shadow:none;color:var(--doux);margin-right:-8px}
+.ry-c.grand{--p:48px;width:62px;height:62px;flex:none}.ry-c.grand s{font-size:19px}.ry-c.grand .i{width:26px;height:26px}.ry-c.grand.arret::before{opacity:0}
+.ry-mini{flex:none}.ry-mini svg,.ry-ch svg{display:block;width:74px;height:44px;flex:none}
+.ry-ch{display:flex;align-items:center;gap:14px;padding:11px 14px;min-height:68px}.ry-ch span{flex:1}
+.choix .petit{color:var(--doux)}.choix[aria-pressed=true] .petit{color:#22384f}
+.ry-pq{display:flex;align-items:flex-start;gap:9px;font-size:15px;line-height:1.4;color:#cbdae5}.ry-pq svg,.ry-pt{flex:none;width:17px;height:17px;margin-top:2px;fill:var(--act)}
+.ry-pt{border-radius:50%;background:radial-gradient(circle at 36% 26%,#fff,#dfe8ef 58%,#a9bac8)}.ry-pt.vert{background:radial-gradient(circle at 36% 26%,#d3f7df,#7fd3a0 58%,#4a9f70)}
+.ry-regl .corps{display:grid;gap:22px;align-content:start}
+.ry-val{gap:10px!important;border:0!important;min-height:0!important;padding:0!important}
+.coche.ry-bas{text-decoration:none;color:inherit;min-height:60px;text-align:start}
+@media(max-width:374px){.ry-c{--p:32px}.ry-anneau .grandeR{width:108px}.ry-liste>div{grid-template-columns:100px minmax(0,1fr)}}

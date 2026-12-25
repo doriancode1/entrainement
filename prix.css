@@ -1,0 +1,28 @@
+/* Courses : total et budget en tête, une ligne par article, le prix à droite. */
+.co-tete{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.co-tete .tete2{flex:1}
+.co-mag{display:flex;align-items:center;gap:4px;padding-right:10px;font-weight:600}.co-mag svg{width:16px;height:16px;transform:rotate(90deg);color:var(--doux)}
+.co-total{display:grid;gap:12px}.co-total .ligne{align-items:baseline}.co-total .gros{font-size:44px;font-variant-numeric:tabular-nums}
+.co-total .petit .lien{margin-block:-12px}.co-etat{flex:none}
+.co-jauge{position:relative;height:10px;border-radius:5px;background:var(--trait);overflow:hidden}
+.co-jauge i{position:absolute;inset:0;border-radius:5px;background:#26648c;transition:transform .7s var(--glisse)}.co-jauge i+i{background:var(--rose)}
+.co-trop i:first-child{background:var(--corail)}.co-rouge{color:var(--act)}
+.co-ajout{display:grid;gap:10px}.co-champ{position:relative}.co-champ input{padding-right:58px;border-radius:25px;padding-left:18px}.co-champ .rond{position:absolute;right:3px;top:3px}
+.co-ligne{display:flex;align-items:stretch}.co-ligne+.co-ligne{border-top:1px solid var(--trait)}.co-ligne .coche{flex:1;min-height:64px;width:auto}
+.co-ligne .coche b,.co-ticket .coche b{display:block;max-width:none;text-align:start;line-height:1.3;text-decoration:inherit}
+.co-ligne small,.co-ticket small{display:inline-block;max-width:100%;font-size:14px;line-height:1.35;color:var(--ink)}.co-ligne small i{font-style:normal;color:var(--doux)}
+.co-ligne .coche[aria-pressed=true] small{color:inherit}
+.co-prix{flex:none;min-width:72px;min-height:44px;padding:0 0 0 8px;text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.co-ligne:has([aria-pressed=true]) .co-prix{color:var(--doux)}.co-vide{color:var(--act);font-weight:600}
+.co-prix:active{opacity:.5}
+.co-reste{text-wrap:pretty}.co-centre{justify-self:center}
+.co-euro{position:relative;display:block}.co-euro input{padding-right:34px;font-variant-numeric:tabular-nums}.co-euro::after{content:"€";position:absolute;right:14px;top:50%;translate:0 -50%;color:var(--doux);font-weight:400;pointer-events:none}
+.co-feuille{gap:18px}.co-feuille>.btn+.btn{margin-top:-6px}
+.co-mags{display:grid}.co-mags button{display:flex;align-items:center;gap:12px;min-height:50px;border-top:1px solid var(--trait)}.co-mags button:first-child{border-top:0}
+.co-mags span{flex:1}.co-mags b{font-weight:400;color:var(--doux);font-variant-numeric:tabular-nums}
+.co-mags button::before{content:"";width:22px;height:22px;flex:none;border-radius:50%;box-shadow:inset 0 0 0 2px var(--doux);transition:box-shadow .2s}
+.co-mags [aria-checked=true]::before{box-shadow:inset 0 0 0 7px var(--corail)}.co-mags [aria-checked=true]{font-weight:600}.co-mags [aria-checked=true] b{color:var(--ink)}
+.co-ticket{display:grid}.co-ticket>div{display:flex;align-items:center;gap:12px;padding:6px 0;border-top:1px solid var(--trait)}.co-ticket>div:first-child{border-top:0}
+.co-ticket .coche{flex:1;width:auto;text-align:start;justify-content:flex-start}.co-ticket .co-euro{flex:none;width:104px}.co-ticket .coche[aria-pressed=false] b{color:var(--doux)}
+.co-ticket .coche,.co-ticket .coche[aria-pressed=true]{text-decoration:none;color:var(--ink)}
+.co-pour{display:grid;gap:4px}
+.co-ligne small i{display:inline-block}.coursesV .rayons h2{font-size:19px;white-space:nowrap}
