@@ -61,7 +61,7 @@ const LIMITE={'Moins de 15 min':25,'15 à 30 min':35};
 function noteSe(r,d,k,o,tx){const t=traitsDe(r),lim=k==='matin'?15:(LIMITE[obj(D.profil).temps]||60)+([0,6].includes(pd(d).getDay())?10:0);
  // « Proposer autre chose » : les plats déjà montrés passent après, sans jamais descendre sous ce qui convient à un jour de placebo ou de règles.
  const n=accordSe(r,d).n,vus=lst(o.vus),dejaVu=!vus.length?0:(vus.includes(r.id)?5:0)+(n<2&&adapteSe()&&(rythme(d)||{}).confort?7:0);
- let s=n*2.2+(n>1&&(rythme(d)||{}).confort&&profilPlat(r).vitC?1.5:0)+(favori(r.id)?2:0)+(r.s-7)*.3+(o.neuves.includes(r.id)?4:0)-dejaVu-Math.max(0,Math.min(5,(r.t-lim)/6));
+ let s=n*2.2+(favori(r.id)?2:0)+(r.s-7)*.3+(o.neuves.includes(r.id)?4:0)-dejaVu-Math.max(0,Math.min(5,(r.t-lim)/6));
  for(const[e,,,,fond]of ENVIES_SE)if(fond&&o.envies.includes(e)&&t.e.has(e))s+=1.6;
  return s+Math.min(6,tx.oui.filter(m=>contient(r,m)).length*3)}
 /* composer({l, cases:[[date,repas]], envies, texte, budget, mag, graine, garde:{'date|repas':id}, ecarte:[ids], neuves:[ids]})

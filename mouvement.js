@@ -101,11 +101,11 @@ document.addEventListener('click',e=>{appui=e.target.closest?e.target.closest('[
 const touche=r=>{if(!appui||performance.now()-appuiT>700||!r.contains(appui))return null;return appui.dataset.partage?appui:appui.querySelector('[data-partage]')||(cleP(appui)?appui:null)};
 // Le départ, mesuré avant tout changement. Un vol en cours repart d'où il est.
 function depart(a,b,retour){
- let src=retour?null:touche(a),c=src&&cleP(src);
+ let src=retour?null:touche(a),c=src&&cleP(src);const doigt=!!src;
  if(!src){const o=a.dataset.origine;if(retour&&!o)return null;c=retour?o.slice(o.indexOf(' ')+1):'';
   if(retour)src=porteurs(a,c).find(e=>enVue(boite(e)));else{const la=porteurs(a).filter(e=>e.dataset.partage),lb=new Set(porteurs(b).map(cleP));src=la.find(e=>lb.has(cleP(e))&&enVue(boite(e)));c=src&&cleP(src)}}
  if(!c)return null;const f=vols.find(x=>x.cle===c),A=f?f.ici():src&&boite(src);if(!f&&src&&!enVue(A))src=null;
- return{cle:c,src,A:src||f?A:null,i:src?porteurs(a,c).indexOf(src):0}}
+ return{cle:c,doigt,src,A:src||f?A:null,i:src?porteurs(a,c).indexOf(src):0}}
 // L'arrivée, mesurée une fois l'écran en place.
 function arrivee(P,b,i){const l=porteurs(b,P.cle),v=l.map(boite),j=i!=null&&v[i]&&enVue(v[i])?i:v.findIndex(enVue);if(j<0)return false;P.dst=l[j];P.B=v[j];return true}
 const estImage=e=>e.matches('img,svg');
@@ -187,9 +187,12 @@ function montrer(v,cle,html,haut){
    return decoller(P).anime(0,1,400).then(fin)}
   if(ok&&!estImage(P.dst)){const pl=etaler(P,P.B,opaque(vieille.querySelector('.seance')||P.dst),false,400);fant.className=sens==='decouvre'?'sur':'entre';vieille.before(pl);vieille.style.background='none';const d=dN('scale(.94)',.5);T(n,d.transform,'none',400);O(n,d.opacity,1,260);O(vieille,ou.opacity,0,120);T(vieille,ou.transform,'scale(.94)',400);
    return pl.lancer().then(fin)}
- }else if(P){
+ }
+ // Sans jumeau à l'écran, seule la carte touchée du doigt s'agrandit ; sinon, un passage simple.
+ const jumeau=P&&!['retour','decouvre'].includes(sens)&&arrivee(P,n);if(P&&!jumeau&&!P.doigt&&P.src){P=null;delete n.dataset.origine}
+ if(P&&!['retour','decouvre'].includes(sens)){
   fant.className='sous';if(sens==='couvre')n.classList.add('devant');
-  if(arrivee(P,n)){const d=dN('translate3d(0,22px,0)',0);T(vieille,ou.transform,'scale(.94)',400);O(vieille,ou.opacity,.15,260);T(n,d.transform,'none',400);O(n,d.opacity,1,220,30);grouper(n,90,P.dst);
+  if(jumeau){const d=dN('translate3d(0,22px,0)',0);T(vieille,ou.transform,'scale(.94)',400);O(vieille,ou.opacity,.15,260);T(n,d.transform,'none',400);O(n,d.opacity,1,220,30);grouper(n,90,P.dst);
    return decoller(P).anime(0,1,420).then(fin)}
   const pl=etaler(P,P.A,sens==='couvre'&&n.querySelector('.seance')?opaque(n.querySelector('.seance')):P.src?opaque(P.src):'#132036',true,420);fant.append(pl);
   T(vieille,ou.transform,'scale(.94)',400);O(vieille,ou.opacity,.3,260);O(n,ouN?ouN.opacity:0,1,170,130);grouper(n,150);
@@ -261,7 +264,9 @@ function etape(c,E,n){
  joue(n,[{transform:`translate3d(${x1}px,0,0)`},{transform:'none'}],420,{easing:RESSORT})}
 function actualiser(html){
  if(page.html===html)return;page.html=html;
- const neufs=[],suite=reperes();enfants(page,lireHTML(html),neufs);
+ const neufs=[],suite=reperes(),avant=page.firstElementChild,b=avant&&avant.getBoundingClientRect();enfants(page,lireHTML(html),neufs);
+ // Tout l'écran change d'un coup : l'ancien s'efface sous le nouveau au lieu de laisser un trou noir.
+ if(avant&&!avant.isConnected&&!calme()){const g=document.createElement('div');g.className='parti';g.style.cssText=`left:0;top:${b.top}px;width:${b.width}px;height:${b.height}px`;g.append(desarme(avant));vol.append(g);joue(g,[{opacity:1},{opacity:0}],260,{easing:'ease-in'}).then(()=>g.remove())}
  page.querySelectorAll('[data-m]').forEach(e=>vues.set(e.dataset.m,e.getAttribute('style')));
  arriver(neufs);suite(neufs);courbes(page);remplirBarres(page);titreBarre();
 }

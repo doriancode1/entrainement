@@ -15,7 +15,7 @@ const suivi=()=>{const r=D.rythme;if(!r)return D.profil&&D.profil.cycle?{qui:'mo
 const ryNom=()=>{const r=suivi();return r&&r.qui&&r.qui!=='moi'?(ryGens().find(x=>x.id===r.qui)||{}).nom||'':''};
 const sousPilule=()=>(suivi()||{}).mode==='pilule';
 const deQui=n=>n?(/^[aeiouyhàâéèêëîïôöùûü]/i.test(n)?'d\'':'de ')+n:'';
-const MANGER={confort:'Des plats chauds et faciles à digérer, avec du fer et de la vitamine C, un peu moins salés.',actif:'De tout, avec des protéines et des fibres à chaque repas.'};
+const MANGER={confort:'Des plats chauds et faciles à digérer, avec du fer, un peu moins salés. De la vitamine C quand le plat s\'y prête.',actif:'De tout, avec des protéines et des fibres à chaque repas.'};
 // Où en est-on ce jour-là ? null sans suivi. ph : regles, folli, ovul, lute (cycle) ou active, approche, placebo (pilule).
 const rythme=(d=auj())=>{const s=suivi();if(!s)return null;const no=lst(s.saign),note=no.includes(d);
  if(s.mode==='pilule'){const p=PILULES[s.type]||PILULES.slinda;if(!s.debut||s.debut>auj()&&d<s.debut)return null;

@@ -340,6 +340,8 @@ setInterval(()=>{if(MIN.length||sonne)tictac()},500);
 const pilule=document.createElement('button');pilule.id='minut';pilule.dataset.a='versM';pilule.hidden=true;document.body.append(pilule);
 function rappelM(){const m=S.v!=='pas'&&D.profil&&[...MIN].sort((a,b)=>a.fin-b.fin)[0];pilule.hidden=!m;if(!m)return;pilule.className=m.sonne?'sonne':'';pilule.dataset.v=m.id;pilule.innerHTML=`${I('minut')}<span>${esc(m.nom)}</span><b data-min="${m.id}">${resteM(m)}</b>`}
 try{MIN=lst(JSON.parse(localStorage.getItem(cleM))).filter(m=>m&&/^[a-z0-9]+$/.test(m.id)&&m.fin>Date.now()-36e5&&m.dur>0).map(m=>({id:m.id,r:txt(m.r),pas:+m.pas||0,j:+m.j||0,nom:txt(m.nom),fin:+m.fin,dur:+m.dur,sonne:!!m.sonne}))}catch(e){}
+// Deux appuis rapides comptent pour deux, même si la page n'a pas fini de glisser.
+let visePas=0,pasT=0;
 const pisteA=(k,net)=>{const p=$('#piste');if(p)p.scrollTo({left:k*p.clientWidth,behavior:net||calme()?'instant':'smooth'})};
 const lirePas=()=>{const r=recette(S.arg);if(r)dire(r.e[S.pas]||'Bon appétit')};
 function ouvrirPas(id,pas,net){sensForce=net?null:'couvre';try{S.pas=pas;va('pas',id)}finally{sensForce=null}pisteA(S.pas,1);eveil()}
@@ -671,7 +673,7 @@ Object.assign(A,{
  envie(v){const t=($('#envie')||{value:''}).value.trim();S.texte=t.includes(v)?t:t?t+', '+v.toLowerCase():v;render()},
  versClaude(){S.texte=S.cher.trim();S.cher='';S.filtre='tout';render();const c=$('#creer');if(c)c.scrollIntoView({block:'center',behavior:calme()?'auto':'smooth'})},
  ingr(i){const l=S.coches[S.arg]||[];S.coches[S.arg]=l.includes(+i)?l.filter(x=>x!==+i):l.concat(+i);render()},
- cuis(id){ouvrirPas(id,0)},pasV(v){pisteA(S.pas+ +v)},quitC(){sensForce='decouvre';try{va('recette',S.arg)}finally{sensForce=null}},
+ cuis(id){ouvrirPas(id,0)},pasV(v){const t=performance.now();visePas=(t-pasT<600?visePas:S.pas)+ +v;pasT=t;pisteA(visePas=Math.max(0,Math.min($('#piste').children.length-1,visePas)))},quitC(){sensForce='decouvre';try{va('recette',S.arg)}finally{sensForce=null}},
  lire(){S.voix=!S.voix;render();if(S.voix)lirePas();else if(window.speechSynthesis)speechSynthesis.cancel()},
  mlance(v){const[i,j]=v.split('|').map(Number),r=recette(S.arg),d=r&&durees(r.e[i])[j];if(!d)return;armer();MIN.push({id:uid(),r:r.id,pas:i,j,nom:nomM(r,r.e[i],d),fin:Date.now()+d.s*1000,dur:d.s*1000,sonne:false});gardeM();render()},
  mplus(id){const m=MIN.find(x=>x.id===id);if(m){m.fin+=6e4;m.dur+=6e4;gardeM();render()}},mstop(id){MIN=MIN.filter(x=>x.id!==id);gardeM();sonner();if(calmeEcran())render();else rappelM()},
