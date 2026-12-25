@@ -1,0 +1,7 @@
+/* Mon frigo */
+.fr-entree{width:100%;text-align:start;gap:14px;justify-content:flex-start}.fr-entree>span:nth-child(2){flex:1}
+.fr-entree>.rond,.fr-entree>svg{flex:none}.fr-entree>svg{width:18px;height:18px;color:var(--doux)}
+.fr-ligne{display:flex;align-items:center;gap:4px;min-height:64px}
+.fr-ligne>span{flex:1;min-width:0;overflow-wrap:anywhere}.fr-ligne small{display:block;font-size:14px;line-height:1.35}
+.fr-ligne .rond{flex:none;font-size:22px}.fr-q{min-width:62px;text-align:center;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fr-idees small{display:block;font-size:13px;line-height:1.35;margin-top:2px}

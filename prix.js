@@ -333,7 +333,7 @@ function coutRecette(r,port,mag){
  return sans>l.length/4?null:cent(s*(+port||2)/2)}
 const estEau=n=>/^eau( |$)/.test(plat(n).trim())&&!/miner|gazeu/.test(plat(n));
 /* ---------- Liste ---------- */
-const achats=()=>{const a=obj(D.achats);return{maison:obj(a.maison),plus:lst(a.plus)}};
+const achats=()=>{const a=obj(D.achats);return{maison:obj(a.maison),plus:lst(a.plus),frigo:obj(a.frigo)}};
 const datesC=()=>{const l=semaineCourses();return[0,1,2,3,4,5,6].map(i=>plus(l,i)).filter(d=>d>=auj())};
 const platsC=()=>{const o=[];for(const d of datesC())for(const k of repasDu(d)){const r=prevue(d,k);if(r&&!o.includes(r))o.push(r)}return o};
 const rayonL=(e,ra)=>e?e.r:{legumes:'L',fruits:'L',frais:'F',viande:'V',poisson:'P',surgeles:'S',pain:'B',boulangerie:'B',maison:'M'}[plat(ra||'')]||'E';
@@ -341,20 +341,23 @@ const rayonL=(e,ra)=>e?e.r:{legumes:'L',fruits:'L',frais:'F',viande:'V',poisson:
 // On n'achète pas une fraction de tranche, de boîte ou de gousse.
 const quantT=x=>{if(!x.q)return'';const q=/^(tranche|bo[iî]te|gousse|botte)s?$/.test(x.u)?Math.ceil(x.q-.05):x.u?pratique(x.q,x.u):x.q;return enQ(q,x.u)+(x.u?' '+(q<2?seul(x.u):x.u):'')};
 const platsPrevusC=()=>datesC().flatMap(d=>repasDu(d).map(c=>[d,c,prevue(d,c)])).filter(x=>x[2]);
-function listeC(plats=platsPrevusC(),ajouts=achats().plus,l=semaineCourses()){
- const m=new Map();
+function listeC(plats=platsPrevusC(),ajouts=achats().plus,l=semaineCourses(),sansF=false){
+ const m=new Map(),st=sansF?new Map():stockF(l>auj()?l:auj());
  for(const[d,c,r]of plats){const f=portions(r,d,c)/2;
   for(const x of r.i){const[q0,u0,n,ra]=x.split('|'),u=txt(u0).trim();if(!n||estEau(n))continue;const e=trouveI(n),id=cleI(n),k=e?id:id+'|'+u,q=(+q0||0)*f,b=e?enBaseI(q,u,e,n):null;let o=m.get(k);
    if(!o)m.set(k,o={id,k:l+k,n:e?e.n:n,u,q:0,base:0,r:rayonL(e,ra),pl:!!e&&e.pl,pour:[],mixte:false,noms:new Set()});
    if(o.u!==u)o.mixte=true;o.q+=q;if(b!=null)o.base+=b;o.noms.add(sing(plat(n)));o.nom=n;if(!o.pour.includes(r.n))o.pour.push(r.n)}}
- const out=[...m.values()].map(o=>{const e=trouveI(o.n);if(o.noms.size===1&&(o.u||o.q>1))o.n=e&&motsI(o.nom).join()===motsI(e.n).join()?e.n:o.nom;if(o.mixte&&e){o.q=o.base;o.u=e.b==='p'?'':e.b}if(!o.base)o.base=null;delete o.noms;delete o.nom;delete o.mixte;
+ const out=[...m.values()].map(o=>{const e=trouveI(o.n);if(o.noms.size===1&&(o.u||o.q>1))o.n=e&&motsI(o.nom).join()===motsI(e.n).join()?e.n:o.nom;if(o.mixte&&e){o.q=o.base;o.u=e.b==='p'?'':e.b}if(!o.base)o.base=null;
+  // Le frigo d'abord : on n'achète que ce qui manque. Un article déjà pris reste dans le chariot.
+  const f=st.get(o.id),pris=D.courses[o.k]===true;if(f&&!o.pl){if(!e||!o.base)o.couvert=!pris;else if(o.base-f.q<=e.t*.03+.01)o.couvert=!pris;else{const r=(o.base-f.q)/o.base;o.frigo=f.q;o.q*=r;o.base-=f.q}}
+  delete o.noms;delete o.nom;delete o.mixte;
   if(!o.u&&o.q){o.q=Math.ceil(o.q-.01);if(o.q<2)o.n=seul(o.n);if(e&&e.b==='p'&&!e.au.piece&&!/^(feuille|branche|brin)/.test(plat(o.n)))o.base=Math.max(o.base||0,o.q)}return o});
  for(const a of ajouts){const e=trouveI(a.n);out.push({id:cleI(a.n),k:l+'+'+a.id,plus:a.id,pris:!!a.pris,n:a.n,q:+a.q||0,u:txt(a.u),r:rayonL(e),pl:false,pour:[]})}
  return out.sort((a,b)=>a.r.localeCompare(b.r)||a.n.localeCompare(b.n,'fr'))}
 // Déjà dans le placard : rien à payer.
 const dejaLa=n=>{const h=achats().maison[cleI(n)];return h===true||h===undefined&&!!(trouveI(n)||{}).pl};
 // 'l' à prendre, 'pris' dans le chariot, 'm' déjà à la maison.
-const etatC=x=>{if(x.plus)return x.pris?'pris':'l';const c=D.courses[x.k];if(c===true)return'pris';if(c==='m'||c==='l')return c;const h=achats().maison[x.id];return h===true||h===undefined&&x.pl?'m':'l'};
+const etatC=x=>{if(x.plus)return x.pris?'pris':'l';const c=D.courses[x.k];if(c===true)return'pris';if(x.couvert)return'm';if(c==='m'||c==='l')return c;const h=achats().maison[x.id];return h===true||h===undefined&&x.pl?'m':'l'};
 const aPrendre=()=>listeC().filter(x=>etatC(x)==='l');
 // Tout ce que l'écran et le partage utilisent, calculé une fois.
 function bilanC(mag=optSemaine().mag,liste=listeC()){
@@ -368,19 +371,20 @@ const texteC=()=>{const m=magasin(optSemaine().mag),b=bilanC(m.id);return ordreR
 const ordreRayons=(l,mag)=>[...ordreR(mag)].map(r=>[r,l.filter(x=>x.r===r)]).filter(x=>x[1].length);
 /* ---------- Écran ---------- */
 const co=()=>S.co||(S.co={});
-const ligneC=x=>{const p=x.etat==='pris',q=quantT(x),utile=x.plus||x.pl||!q||!x.achat||x.achat===q||/^\d+ pièces?/.test(x.achat)&&!x.u&&parseInt(x.achat)===x.q?'':`pour ${q}`;
+const ligneC=x=>{const p=x.etat==='pris',q=quantT(x),utile=x.plus||x.pl||!q||!x.achat||x.achat===q||/^\d+ pièces?/.test(x.achat)&&!x.u&&parseInt(x.achat)===x.q?x.frigo&&q?'en plus du frigo':'':`pour ${q}${x.frigo?' en plus du frigo':''}`;
  return`<div class="co-ligne" data-glisse data-cle="${esc(x.k)}"><button class="coche" data-a="achat" data-v="${esc(x.k)}" aria-pressed="${p}"><span><b>${esc(maj(x.n||' '))}</b>${x.achat||utile||q?`<small>${esc(x.achat||q)}${utile?` <i>${esc(utile)}</i>`:''}</small>`:''}</span></button><button class="co-prix ${x.prix==null?'co-vide':''}" data-a="coLigne" data-v="${esc(x.k)}" aria-label="${x.prix==null?'Ajouter le prix':'Prix '+eur(x.prix)+', modifier'} : ${esc(x.n)}" data-roule>${x.prix==null?'Prix ?':eur(x.prix)}</button></div>`};
 const ajoutC=()=>{const deja=achats().plus.map(x=>plat(x.n));return`<div class="co-ajout" data-glisse data-cle="co-aj"><div class="co-champ"><input id="co-nom" maxlength="60" enterkeyhint="done" autocomplete="off" placeholder="Ajouter un article" aria-label="Ajouter un article"><button class="rond" data-a="coAjout" aria-label="Ajouter à la liste">${I('plus')}</button></div><div class="defile">${['Papier toilette','Lait','Pain','Café','Lessive'].filter(x=>!deja.includes(plat(x))).map(x=>`<button class="puce" data-a="coAjout" data-v="${x}">${x}</button>`).join('')}</div></div>`};
 const ticketC=()=>D.ticket&&lst(D.ticket.l).length?`<button class="btn" data-a="coTicket">Vérifier les prix du ticket</button>`:demander('ticket','Lire mon ticket',1);
 VUES.courses=()=>{
- const o=optSemaine(),m=magasin(o.mag),b=bilanC(m.id),B=budgetS(),n=b.a.length,trop=B&&b.total>B,part=v=>(Math.min(1,v/(B||b.total||1))*100-100).toFixed(1),re=restesC(b.a),plats=platsC();
+ const o=optSemaine(),m=magasin(o.mag),b=bilanC(m.id),B=budgetS(),n=b.a.length,trop=B&&b.total>B,part=v=>(Math.min(1,v/(B||b.total||1))*100-100).toFixed(1),re=restesC(b.a),plats=platsC(),eco=b.l.some(x=>x.couvert||x.frigo)?bilanC(m.id,listeC(undefined,undefined,undefined,true)).total-b.total:0;
  const mag=`<button class="puce co-mag" data-a="coMag" aria-label="Magasin : ${esc(m.n)}, changer">${esc(m.n)}${I('av')}</button>`;
  return`<section class="vue coursesV"><div class="co-tete">${tete('Courses',['cuisine','courses'])}${mag}</div>
+ ${entreeF()}
  ${b.l.length?`<div class="co-total" data-cle="co-tot"><div class="ligne"><p class="gros">${roule(eur(b.total),'co')}</p><p class="co-etat">${b.nPris===n&&n?'Tout est pris':`${b.nPris} sur ${n} pris`}</p></div>
   <div class="co-jauge ${trop?'co-trop':''}" role="img" aria-label="${B?`${eur(b.total)} prévus sur ${eur(B)}, `:''}${eur(b.pris)} dans le chariot"><i style="transform:translateX(${part(b.total)}%)"></i><i style="transform:translateX(${part(b.pris)}%)"></i></div>
-  <div class="ligne petit"><p class="doux">Prix estimés${b.reels?`, dont ${b.reels} réel${b.reels>1?'s':''}`:''}${b.sans?`, ${b.sans} article${b.sans>1?'s':''} sans prix`:''}</p>${B?`<p class="${trop?'co-rouge':'doux'}">${trop?`${eur(b.total-B)} de trop`:`Budget ${eur(B).replace(',00','')}`}</p>`:'<button class="lien" data-a="coMag">Fixer un budget</button>'}</div></div>
+  <div class="ligne petit"><p class="doux">Prix estimés${b.reels?`, dont ${b.reels} réel${b.reels>1?'s':''}`:''}${b.sans?`, ${b.sans} article${b.sans>1?'s':''} sans prix`:''}</p>${B?`<p class="${trop?'co-rouge':'doux'}">${trop?`${eur(b.total-B)} de trop`:`Budget ${eur(B).replace(',00','')}`}</p>`:'<button class="lien" data-a="coMag">Fixer un budget</button>'}</div>${eco>=.2?`<p class="petit">Ton frigo t'évite ${eur(eco)} d'achats.</p>`:''}</div>
  <div class="rayons">${ordreRayons(b.a,m.id).map(([r,a])=>{const f=a.filter(x=>x.etat==='l').length;return`<details open data-glisse data-cle="co-${r}"><summary><h2>${RAYONSC[r]}</h2><span class="doux">${f?f+' à prendre':'Complet'}</span>${I('av')}</summary><div>${a.sort((x,y)=>(x.etat==='pris')-(y.etat==='pris')).map(ligneC).join('')}</div></details>`}).join('')}
- ${b.maison.length?`<details data-cle="co-maison"><summary><h2>Déjà à la maison</h2><span class="doux">${b.maison.length}</span>${I('av')}</summary><div><p class="doux petit">Décoche ce qui te manque.</p>${b.maison.map(x=>`<button class="coche" data-cle="${esc(x.k)}" data-a="coManque" data-v="${esc(x.k)}" aria-pressed="true"><span>${esc(maj(x.n))}</span></button>`).join('')}</div></details>`:''}</div>
+ ${b.maison.length?`<details data-cle="co-maison"><summary><h2>Déjà à la maison</h2><span class="doux">${b.maison.length}</span>${I('av')}</summary><div><p class="doux petit">Décoche ce qui te manque.</p>${b.maison.map(x=>`<button class="coche" data-cle="${esc(x.k)}" data-a="coManque" data-v="${esc(x.k)}" aria-pressed="true"><span>${esc(maj(x.n))}${x.couvert?' <small class="doux">au frigo</small>':''}</span></button>`).join('')}</div></details>`:''}</div>
  ${ajoutC()}
  ${re?`<p class="co-reste">Il te restera ${esc(re)}.</p>`:''}
  <div class="bloc"><button class="btn sec" data-a="coPartage">Partager la liste</button><button class="lien co-centre" data-a="copC">Copier la liste</button></div>
@@ -406,8 +410,8 @@ const feuilleC=()=>{const f=co().f;if(!f)return'';const h=FEUILLESC[f](co().v);i
 const ouvreC=(f,v)=>{S.co={f,v};render()},fermeC=()=>{S.co={};render()};
 const prixSaisi=t=>{const v=saisie(String(t).replace('€',''),.01,200);return v?cent(v):null};
 const ecrisPrix=(mag,id,o)=>{D.prix=obj(D.prix);D.prix[mag]={...obj(D.prix[mag]),[id]:{...o,le:auj()}}};
-const ecrisA=f=>{const a=achats(),n={maison:{...a.maison},plus:a.plus.slice()};f(n);D.achats=n};
-const purgeC=()=>{const l=lundi(auj());for(const x in D.courses)if(x.slice(0,10)<l)delete D.courses[x]};
+const ecrisA=f=>{const a=achats(),n={maison:{...a.maison},plus:a.plus.slice(),frigo:{...a.frigo}};f(n);D.achats=n};
+const purgeC=()=>{const l=lundi(auj());figeF();for(const x in D.courses)if(x.slice(0,10)<l)delete D.courses[x]};
 // « 6 œufs », « 2 kg de pommes » : la quantité devant, le nom ensuite.
 function lireArticle(t){t=txt(t).replace(/\s+/g,' ').trim().slice(0,60);const m=t.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|ml|cl|l|paquets?|bo[iî]tes?|bouteilles?|sachets?|pots?|briques?)?(?![a-zà-ÿœ])\s*(?:de |d['’])?(.+)$/i);const q=m?+m[1].replace(',','.'):0;return m&&q>0&&q<=9999?{q,u:(m[2]||'').toLowerCase(),n:m[3]}:{q:0,u:'',n:t}}
 Object.assign(ACTIONS,{
@@ -424,7 +428,7 @@ Object.assign(ACTIONS,{
  coEstime(k){const x=listeC().find(y=>y.k===k),mag=magasin(optSemaine().mag).id;if(x&&obj(D.prix)[mag])delete D.prix[mag][x.id];save();fermeC()},
  // L'épicerie se garde : elle reste « à la maison » les semaines suivantes. Le frais, seulement cette semaine.
  coMaison(k){const x=listeC().find(y=>y.k===k);if(x){purgeC();if(x.r==='E'){delete D.courses[k];ecrisA(a=>a.maison[x.id]=true)}else D.courses[k]='m';save()}fermeC()},
- coManque(k){const x=listeC().find(y=>y.k===k);if(!x)return;purgeC();delete D.courses[k];ecrisA(a=>{if(x.pl)a.maison[x.id]=false;else delete a.maison[x.id]});save();render()},
+ coManque(k){const x=listeC().find(y=>y.k===k);if(!x)return;purgeC();delete D.courses[k];ecrisA(a=>{if(x.couvert&&a.frigo[x.id]){a.frigo[x.id]={...a.frigo[x.id],q:0};return}if(x.pl)a.maison[x.id]=false;else delete a.maison[x.id]});save();render()},
  coAjout(v){const c=$('#co-nom'),a=lireArticle(v||c.value);if(!a.n){c.focus();return}if(achats().plus.length>=80)return toast('La liste est pleine');if(achats().plus.some(x=>plat(x.n)===plat(a.n)&&!x.pris))return toast('Déjà sur ta liste');ecrisA(o=>o.plus.push({id:uid(),...a,pris:''}));save();if(!v)c.value='';render();toast(maj(a.n)+' ajouté à ta liste')},
  coRetire(id){ecrisA(a=>a.plus=a.plus.filter(x=>x.id!==id));save();fermeC()},
  coGarde(i){lisT();const x=D.ticket.l.find(y=>y.i===+i);if(x)x.ok=!x.ok;save();render()},
@@ -454,5 +458,5 @@ VERIFIE.push(d=>{
  const p={};for(const m of MAGASINS){const s={};for(const[k,v]of Object.entries(obj(obj(d.prix)[m.id]))){const x=obj(v),n=+x.prix;if(k&&n>0&&n<=200)s[k]={prix:n,q:num(x.q,0,2e4)||0,u:txt(x.u).slice(0,20),le:estDate(x.le)?x.le:''}}if(Object.keys(s).length)p[m.id]=s}d.prix=p;
  const a=obj(d.achats),l=lundi(auj()),maison={};for(const[k,v]of Object.entries(obj(a.maison)))if(typeof v==='boolean')maison[k]=v;
  // Un article ajouté à la main disparaît la semaine qui suit son achat.
- d.achats={maison,plus:lst(a.plus).map(obj).filter(x=>txt(x.n).trim()&&(!x.pris||x.pris>=l)).map(x=>({id:txt(x.id)||uid(),n:txt(x.n).trim().slice(0,60),q:num(x.q,0,9999)||0,u:txt(x.u).slice(0,20),pris:txt(x.pris)})).slice(0,80)};
+ d.achats={maison,frigo:Object.fromEntries(Object.entries(obj(a.frigo)).map(([k,v])=>[k,okFrigo(v),obj(v).vu]).filter(x=>x[1]).slice(0,200).map(([k,v,vu])=>[k,estDate(vu)?{...v,vu}:v])),plus:lst(a.plus).map(obj).filter(x=>txt(x.n).trim()&&(!x.pris||x.pris>=l)).map(x=>({id:txt(x.id)||uid(),n:txt(x.n).trim().slice(0,60),q:num(x.q,0,9999)||0,u:txt(x.u).slice(0,20),pris:txt(x.pris)})).slice(0,80)};
  const t=obj(d.ticket);d.ticket=Array.isArray(t.l)?{mag:magasin(t.mag).id,le:txt(t.le),l:t.l.map(obj).filter(x=>x.nom&&+x.prix>0&&+x.prix<=200).map((x,i)=>({...x,i,nom:txt(x.nom),prix:+x.prix,q:+x.q||0,u:txt(x.u),id:txt(x.id)}))}:null;if(d.ticket&&!d.ticket.l.length)d.ticket=null});

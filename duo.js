@@ -19,7 +19,7 @@ function aPlat(){
  if(D.profil)o['g/'+g]=fichePers(foMoi());for(const p of lst(D.foyer))o['g/'+p.id]=fichePers(p);
  for(const d in D.plan)for(const k in obj(D.plan[d]))if(D.plan[d][k])o[`p/${d}/${k}`]=D.plan[d][k];
  for(const k in D.courses)o['c/'+k]=D.courses[k];
- const a=achats();for(const k in a.maison)o['a/maison/'+k]=a.maison[k];for(const x of a.plus)o['a/plus/'+x.id]=x;
+ const a=achats();for(const k in a.maison)o['a/maison/'+k]=a.maison[k];for(const x of a.plus)o['a/plus/'+x.id]=x;for(const k in a.frigo)o['f/frigo/'+k]=a.frigo[k];
  for(const m in obj(D.prix))for(const k in obj(D.prix[m]))o[`x/${m}/${k}`]=D.prix[m][k];
  for(const k of SEMC)if(obj(D.semaine)[k]!=null)o['s/'+k]=D.semaine[k];
  for(const r of lst(D.recettes))o['r/'+r.id]=r;
@@ -29,12 +29,13 @@ function aPlat(){
  const e=entr();for(const p in e.s)for(const k in e.s[p])o[`m/${qui(p)}/${k}`]=e.s[p][k];for(const p in e.w)for(const d in e.w[p])o[`w/${qui(p)}/${d}`]=e.w[p][d];
  for(const k in o)if(perimee(k))delete o[k];return o}
 function recoller(cles){
- const g=D.moi,poser=(o,k,v)=>{if(v==null)delete o[k];else o[k]=v},E=entr();D.semaine={...obj(D.semaine)};D.prix={...obj(D.prix)};const a=achats(),A2={maison:{...a.maison},plus:a.plus.slice()};
+ const g=D.moi,poser=(o,k,v)=>{if(v==null)delete o[k];else o[k]=v},E=entr();D.semaine={...obj(D.semaine)};D.prix={...obj(D.prix)};const a=achats(),A2={maison:{...a.maison},plus:a.plus.slice(),frigo:{...a.frigo}};
  for(const c of cles){const v=COM.m[c][0],i=c.indexOf('/'),t=c.slice(0,i),r=c.slice(i+1),j=r.indexOf('/'),x=r.slice(0,j),z=r.slice(j+1);
   if(t==='g'){if(r===g){if(v&&D.profil){const{but,chiffres,...q}=v;D.profil={...D.profil,...q,butR:but,sport:v.sport||null}}}
    else if(GID.test(r)){const l=lst(D.foyer).filter(p=>p.id!==r);D.foyer=v?lst(D.foyer).some(p=>p.id===r)?D.foyer.map(p=>p.id===r?{...v,id:r}:p):[...l,{...v,id:r}]:l}}
   else if(t==='p'){D.plan[x]={...obj(D.plan[x])};poser(D.plan[x],z,v)}
   else if(t==='c')poser(D.courses,r,v);
+  else if(t==='f'&&x==='frigo')poser(A2.frigo,z,v);
   else if(t==='a'&&x==='maison')poser(A2.maison,z,v);
   else if(t==='a'){const k=A2.plus.findIndex(y=>y.id===z);if(v==null){if(k>=0)A2.plus.splice(k,1)}else if(k>=0)A2.plus[k]=v;else A2.plus.push(v)}
   else if(t==='x'){D.prix[x]={...obj(D.prix[x])};poser(D.prix[x],z,v)}
@@ -50,7 +51,7 @@ const heureC=()=>COM.t=Math.max(Date.now(),(COM.t||0)+1);
 // Appelé à chaque enregistrement : tout ce qui diffère de la dernière version connue est daté de maintenant.
 function noterC(){if(!duo())return false;const o=aPlat();let t=0;
  for(const k in o){const l=COM.m[k];if(!l||canon(l[0])!==canon(o[k])){t||=heureC();COM.m[k]=[JSON.parse(JSON.stringify(o[k])),t]}}
- for(const k in COM.m)if(perimee(k))delete COM.m[k];else if(!(k in o)&&COM.m[k][0]!=null&&k[0]!=='f'){t||=heureC();COM.m[k]=[null,t]}
+ for(const k in COM.m)if(perimee(k))delete COM.m[k];else if(!(k in o)&&COM.m[k][0]!=null&&(k[0]!=='f'||k.startsWith('f/frigo/'))){t||=heureC();COM.m[k]=[null,t]}
  if(t)garderC();return!!t}
 const garderC=()=>{try{localStorage.setItem(CCM,JSON.stringify(COM))}catch(e){}};
 function lireC(t){const o={m:{}};let j;try{j=JSON.parse(t)}catch(e){return null}if(!j||typeof j!=='object'||!j.m||typeof j.m!=='object')return null;
@@ -77,7 +78,7 @@ async function duoSync(){
  if(duoRe){duoRe=false;duoVite()}else duoPlus()}
 const duoVite=()=>{clearTimeout(duoT);duoT=setTimeout(duoSync,1200)};
 // Écrans communs : on regarde souvent, pour voir l'autre cocher ses courses. Ailleurs, une fois par minute.
-const duoPlus=()=>{clearTimeout(duoT);if(duoLie()&&!document.hidden)duoT=setTimeout(duoSync,duoErr?45000:['courses','menus','semaine'].includes(S.v)?7000:60000)};
+const duoPlus=()=>{clearTimeout(duoT);if(duoLie()&&!document.hidden)duoT=setTimeout(duoSync,duoErr?45000:['courses','menus','semaine','frigo'].includes(S.v)?7000:60000)};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)duoSync();else if(duoLie()&&duoT)duoSync()});
 addEventListener('online',()=>duoSync());
 
