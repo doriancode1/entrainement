@@ -157,7 +157,7 @@ function raisonSe(r,d,k,plan){const o=optSemaine(),t=traitsDe(r),a=accordSe(r,d)
 /* ---------- Morceaux d'écran ---------- */
 const nomJ=d=>d===auj()?'Aujourd\'hui':d===plus(auj(),1)?'Demain':maj(dl(d,{weekday:'long',day:'numeric'}));
 // L'étiquette du cycle ou de la pilule, seulement quand elle change quelque chose à table.
-const rytSe=(d,avant)=>{if(!adapteSe())return'';const y=rythme(d);if(!y||!y.titre)return'';const v=avant&&rythme(avant),fort=y.saigne||y.avant||/placebo|pause/.test(txt(y.ph));return fort||y.mode==='cycle'&&(!v||v.ph!==y.ph)?`<span class="se-ryt ${fort?'fort':''}">${y.ph==='placebo'&&y.jv?`Placebo ${y.jv} sur ${PILULES[y.type].v}`:esc(y.titre)}</span>`:''};
+const rytSe=(d,avant)=>{if(!adapteSe()||!montreRythme())return'';const y=rythme(d);if(!y||!y.titre)return'';const v=avant&&rythme(avant),fort=y.saigne||y.avant||/placebo|pause/.test(txt(y.ph));return fort||y.mode==='cycle'&&(!v||v.ph!==y.ph)?`<span class="se-ryt ${fort?'fort':''}">${y.ph==='placebo'&&y.jv?`Placebo ${y.jv} sur ${PILULES[y.type].v}`:esc(y.titre)}</span>`:''};
 Object.assign(VUES,{semaine:()=>vueSemaine(),menus:()=>vueMenus()});
 // Un grand dîner ouvre la liste, un autre le dimanche ; les autres repas tiennent sur une ligne.
 const ligneSe=(d,k,r,plan,prep,un)=>{const id=`m-${d}-${k}`,q=d+'|'+k,o=optSemaine(),px=r&&prixPlat(r,d,k,o.mag),gros=k==='soir'&&(un||pd(d).getDay()===0);

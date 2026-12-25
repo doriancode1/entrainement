@@ -109,7 +109,7 @@ function ecranCycle(s){const c=rythme(auj()),nom=ryNom(),ph=c&&PHASES[c.ph];if(!
 VUES.cyc=()=>{const s=suivi();if(S.ryR&&S.ryR.t!==jeton)S.ryR=null;if(!s&&!S.ryR)S.ryR=ryDepart();if(S.ryR)return ryReglage();return s.mode==='pilule'?ecranPilule(s):ecranCycle(s)};
 
 /* ---------- Carte sur Jour et Bien-être, ligne des réglages ---------- */
-function carteRythme(d=auj(),partout){const s=suivi(),y=rythme(d),nom=ryNom();
+function carteRythme(d=auj(),partout){if(!montreRythme())return'';const s=suivi(),y=rythme(d),nom=ryNom();
  if(!s)return partout||!D.rythmeNon&&d===auj()?`<div class="ry-carte" data-cle="ry-carte"><span class="ry-mini" aria-hidden="true">${ryMini('slinda')}</span><button class="ry-va" data-a="va" data-v="cyc"><h2>Pilule ou cycle</h2><p class="doux petit">Des repas adaptés aux jours de placebo et aux règles.</p></button>${partout?`<span class="ry-fl">${I('av')}</span>`:`<button class="rond ry-non" data-a="ryNon" aria-label="Ne plus proposer">${I('x')}</button>`}</div>`:'';
  if(s.mode==='pilule'){if(!y)return`<button class="phase" data-a="va" data-v="cyc"><span><h2>Pilule</h2><p>${s.debut?'La plaquette commence '+jourCourt(s.debut)+'.':'Indique le comprimé du jour.'}</p></span></button>`;
   const ok=lst(s.pris).includes(d),p=PILULES[y.type],pause=y.vert&&p.arret;
@@ -118,7 +118,7 @@ function carteRythme(d=auj(),partout){const s=suivi(),y=rythme(d),nom=ryNom();
  return`<button class="phase" data-a="va" data-v="cyc">${roueC(y)}<span><h2>${ryTitreCycle(y)}</h2><p>${y.retard||y.attendu?'Les cycles varient. En cas de doute, fais un test ou demande conseil.':PHASES[y.ph].t+'. Prochaines règles dans '+jrs(y.reste)+' environ.'}</p></span></button>`}
 const ligneRythme=()=>{const s=suivi(),nom=ryNom(),y=s&&rythme(auj());return`<button class="ligne" data-a="va" data-v="cyc"><span>Cycle ou pilule</span><span class="ligne ry-val"><span class="doux">${!s?'Pas de suivi':(s.mode==='pilule'?(s.type==='slinda'?'Slinda':'Pilule'):'Cycle')+(nom?' '+esc(deQui(nom)):'')}</span>${I('av')}</span></button>`};
 // Sur la fiche d'une recette : une ligne, seulement si le plat convient vraiment.
-const pourquoiPlat=r=>{const a=accord(r,auj()),s=suivi();return a.n>1?`<p class="ry-pq">${s.mode==='pilule'?`<i class="ry-pt ${(rythme(auj())||{}).vert?'vert':''}" aria-hidden="true"></i>`:RY_GOUTTE}<span>${esc(a.pourquoi)}. Adapté ${s.mode==='pilule'?'à la pilule':'au cycle'} aujourd'hui.</span></p>`:''};
+const pourquoiPlat=r=>{if(!montreRythme())return'';const a=accord(r,auj()),s=suivi();return a.n>1?`<p class="ry-pq">${s.mode==='pilule'?`<i class="ry-pt ${(rythme(auj())||{}).vert?'vert':''}" aria-hidden="true"></i>`:RY_GOUTTE}<span>${esc(a.pourquoi)}. Adapté ${s.mode==='pilule'?'à la pilule':'au cycle'} aujourd'hui.</span></p>`:''};
 const ryMini=k=>{const p=PILULES[k];return`<svg viewBox="0 0 74 44" aria-hidden="true"><rect width="74" height="44" rx="9" fill="#2a3d59"/>${Array.from({length:28},(_,i)=>{const v=i>=p.a,x=10+i%7*9,y=8+Math.floor(i/7)*9.3;return v&&p.arret?`<circle cx="${x}" cy="${y}" r="2.600" fill="none" stroke="#9fb3c4" stroke-width="1"/>`:`<circle cx="${x}" cy="${y}" r="3.100" fill="${v?'#7fd3a0':'#eef4f8'}"/>`}).join('')}</svg>`};
 
 /* ---------- Réglage : une question à la fois ---------- */
